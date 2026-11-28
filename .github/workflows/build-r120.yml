@@ -1,0 +1,27 @@
+name: build-r120
+on:
+  push:
+    branches: [r120]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r120 artifact from r119 base (builder gates + md5 byte gate + fail-set parse gate + capture-lane mocks)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r119.html /tmp/lb/r119.html
+          node builders/builder120.cjs
+          GOT=$(md5sum /tmp/lb/r120.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "91183eb22a26a7e3391eb4ee154d2f31"
+          cp /tmp/lb/r120.html LobsterBrowse-Lite-r120.html
+      - name: Commit r120 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r120.html
+          git commit -m "r120 artifact: builder120 gates green incl capture-lane mocks, md5 91183eb22a26a7e3391eb4ee154d2f31 [skip ci]"
+          git push
