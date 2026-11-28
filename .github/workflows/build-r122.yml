@@ -1,0 +1,27 @@
+name: build-r122
+on:
+  push:
+    branches: [r122]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r122 artifact from r121 base (builder gates + md5 byte gate + fail-set parse gate + same-conversation-lane mocks)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r121.html /tmp/lb/r121.html
+          node builders/builder122.cjs
+          GOT=$(md5sum /tmp/lb/r122.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "512ee03b2c1f41776ed3e7c7cd830234"
+          cp /tmp/lb/r122.html LobsterBrowse-Lite-r122.html
+      - name: Commit r122 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r122.html
+          git commit -m "r122 artifact: builder122 gates green incl same-conversation mocks, md5 512ee03b2c1f41776ed3e7c7cd830234 [skip ci]"
+          git push
