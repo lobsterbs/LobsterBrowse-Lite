@@ -1,0 +1,27 @@
+name: build-r125
+on:
+  push:
+    branches: [r125]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r125 artifact from r124 base (builder gates + md5 byte gate + fail-set parse gate + real-chrome-parity sclif mocks)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r124.html /tmp/lb/r124.html
+          node builders/builder125.cjs
+          GOT=$(md5sum /tmp/lb/r125.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "b7736121f560cd6333f35c815f069a93"
+          cp /tmp/lb/r125.html LobsterBrowse-Lite-r125.html
+      - name: Commit r125 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r125.html
+          git commit -m "r125 artifact: builder125 gates green incl real-chrome-parity sclif mocks, md5 b7736121f560cd6333f35c815f069a93 [skip ci]"
+          git push
