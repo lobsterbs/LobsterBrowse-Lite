@@ -1,0 +1,27 @@
+name: build-r123
+on:
+  push:
+    branches: [r123]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r123 artifact from r122 base (builder gates + md5 byte gate + fail-set parse gate + sclwr/footer/globe mocks)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r122.html /tmp/lb/r122.html
+          node builders/builder123.cjs
+          GOT=$(md5sum /tmp/lb/r123.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "e376b3e9f43bc13065d6fcf9b2502916"
+          cp /tmp/lb/r123.html LobsterBrowse-Lite-r123.html
+      - name: Commit r123 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r123.html
+          git commit -m "r123 artifact: builder123 gates green incl sclwr/footer/globe mocks, md5 e376b3e9f43bc13065d6fcf9b2502916 [skip ci]"
+          git push
