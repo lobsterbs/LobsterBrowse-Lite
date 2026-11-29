@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build r127 artifact from r126 base (streaming raw folif route: reader loop + quote-aware segmenter + pending queue, adl and r126 fallbacks kept)
+      - name: Build r127 artifact from r126 base (builder gates + md5 byte gate + fail-set parse gate + streaming raw folif route + quote-aware segmenter + pending queue mocks)
         run: |
           mkdir -p /tmp/lb
           cp LobsterBrowse-Lite-r126.html /tmp/lb/r126.html
