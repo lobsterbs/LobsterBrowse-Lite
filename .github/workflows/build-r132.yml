@@ -1,0 +1,22 @@
+name: build-r132
+on:
+  push:
+    branches:
+      - r132
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/lb
+      - run: cp LobsterBrowse-Lite-r131.html /tmp/lb/r131.html
+      - run: node builders/builder132.cjs
+      - run: test "$(md5sum /tmp/lb/r132.html | cut -d " " -f1)" = "ac8d7c5f43b4710190845ef5247f496c"
+      - run: cp /tmp/lb/r132.html LobsterBrowse-Lite-r132.html
+      - run: git config user.name lobsterbs
+      - run: git config user.email jeglikerikkeskole@hotmail.com
+      - run: git add LobsterBrowse-Lite-r132.html
+      - run: git commit -m "r132 ship [skip ci]"
+      - run: git push
