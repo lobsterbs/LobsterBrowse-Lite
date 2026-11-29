@@ -1,0 +1,27 @@
+name: build-r128
+on:
+  push:
+    branches: [r128]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r128 artifact from r127 base (builder gates + md5 byte gate + fail-set parse gate + uncollapse measure then apply batching + flush parity pass and witnesses + dom vis chain witness)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r127.html /tmp/lb/r127.html
+          node builders/builder128.cjs
+          GOT=$(md5sum /tmp/lb/r128.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "34a93b6876c862d691388f14033b73f8"
+          cp /tmp/lb/r128.html LobsterBrowse-Lite-r128.html
+      - name: Commit r128 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r128.html
+          git commit -m "r128 artifact: builder128 gates green incl uncollapse measure then apply batching and flush parity pass with css cls anim and dom vis witnesses, md5 34a93b6876c862d691388f14033b73f8 [skip ci]"
+          git push
