@@ -1,0 +1,22 @@
+name: build-r135
+on:
+  push:
+    branches:
+      - r135
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/lb
+      - run: cp LobsterBrowse-Lite-r134.html /tmp/lb/r134.html
+      - run: node builders/builder135.cjs
+      - run: test "$(md5sum /tmp/lb/r135.html | cut -d " " -f1)" = "4464ddbfa02b35209b5dfe6a2d4d4bd0"
+      - run: cp /tmp/lb/r135.html LobsterBrowse-Lite-r135.html
+      - run: git config user.name lobsterbs
+      - run: git config user.email jeglikerikkeskole@hotmail.com
+      - run: git add LobsterBrowse-Lite-r135.html
+      - run: git commit -m "r135 ship [skip ci]"
+      - run: git push
