@@ -1,0 +1,27 @@
+name: build-r127
+on:
+  push:
+    branches: [r127]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r127 artifact from r126 base (streaming raw folif route: reader loop + quote-aware segmenter + pending queue, adl and r126 fallbacks kept)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r126.html /tmp/lb/r126.html
+          node builders/builder127.cjs
+          GOT=$(md5sum /tmp/lb/r127.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "d39125835b0dc42863debdc2864cd8b4"
+          cp /tmp/lb/r127.html LobsterBrowse-Lite-r127.html
+      - name: Commit r127 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r127.html
+          git commit -m "r127 artifact: builder127 gates green incl streaming raw folif route with quote-aware segmenter and pending queue, md5 d39125835b0dc42863debdc2864cd8b4 [skip ci]"
+          git push
