@@ -1,0 +1,27 @@
+name: build-r126
+on:
+  push:
+    branches: [r126]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build r126 artifact from r125 base (builder gates + md5 byte gate + fail-set parse gate + raw-folif route + footer delegation + anim probe mocks)
+        run: |
+          mkdir -p /tmp/lb
+          cp LobsterBrowse-Lite-r125.html /tmp/lb/r125.html
+          node builders/builder126.cjs
+          GOT=$(md5sum /tmp/lb/r126.html | cut -d' ' -f1)
+          echo "built md5=$GOT"
+          test "$GOT" = "c163ec1403852f19d83081eb7caa702b"
+          cp /tmp/lb/r126.html LobsterBrowse-Lite-r126.html
+      - name: Commit r126 artifact
+        run: |
+          git config user.name "lobsterbs"
+          git config user.email "jeglikerikkeskole@hotmail.com"
+          git add LobsterBrowse-Lite-r126.html
+          git commit -m "r126 artifact: builder126 gates green incl raw-folif route, footer delegation and anim probe mocks, md5 c163ec1403852f19d83081eb7caa702b [skip ci]"
+          git push
