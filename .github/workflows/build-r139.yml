@@ -1,0 +1,22 @@
+name: build-r139
+on:
+  push:
+    branches:
+      - r139
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/lb
+      - run: cp LobsterBrowse-Lite-r138.html /tmp/lb/r138.html
+      - run: node builders/builder139.cjs
+      - run: test "$(md5sum /tmp/lb/r139.html | cut -d " " -f1)" = "cb3533238787ae5037dab9954c8053d9"
+      - run: cp /tmp/lb/r139.html LobsterBrowse-Lite-r139.html
+      - run: git config user.name lobsterbs
+      - run: git config user.email jeglikerikkeskole@hotmail.com
+      - run: git add LobsterBrowse-Lite-r139.html
+      - run: git commit -m "r139 ship [skip ci]"
+      - run: git push
